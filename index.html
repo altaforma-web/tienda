@@ -576,9 +576,11 @@ function ghHtml(){return '<div class="ov" data-act="ov-bg"><div class="dlg narro
 function b64(str){var b=new TextEncoder().encode(str),o='',i;for(i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o);}
 function ghFetch(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+GHTOK,Accept:'application/vnd.github+json'},opt.headers||{});return fetch('https://api.github.com/repos/'+GH_REPO+path,opt).catch(function(){throw {code:'gh_net'};});}
 function ghDoc(){return buildDoc().replace('<html><head><meta charset=utf8>','<html lang="es"><head><meta charset=utf8><title>Alta Forma</title>').replace('<body><title>Alta Forma</title><meta name="claude:viewport-fit-sides" content="cover">','<body>');}
+function ghErr(r,code){return r.text().then(function(t){var m='';try{m=JSON.parse(t).message||'';}catch(e){m=t;}throw {code:code,detail:'GitHub '+r.status+(m?': '+m:'')};});}
 function ghShim(){return {publish:function(){
-  return ghFetch('/contents/index.html').then(function(r){if(r.status===401||r.status===403||r.status===404)throw {code:'gh_auth'};if(!r.ok)throw {code:'gh_net'};return r.json();}).then(function(j){
-   return ghFetch('/contents/index.html',{method:'PUT',body:JSON.stringify({message:'Actualización desde la web',content:b64(ghDoc()),sha:j.sha})}).then(function(r){if(r.status===401||r.status===403)throw {code:'gh_auth'};if(r.status===409||r.status===422)throw {code:'conflict'};if(!r.ok)throw {code:'gh_net'};});});}};}
+  return ghFetch('/contents/index.html').then(function(r){if(r.status===401||r.status===403||r.status===404)return ghErr(r,'gh_auth');if(!r.ok)return ghErr(r,'gh_net');return r.json();}).then(function(j){
+   var body=JSON.stringify({message:'Actualización desde la web',content:b64(ghDoc()),sha:j.sha});
+   return ghFetch('/contents/index.html',{method:'PUT',body:body}).then(function(r){if(r.status===401||r.status===403)return ghErr(r,'gh_auth');if(r.status===409||r.status===422)return ghErr(r,'conflict');if(!r.ok)return ghErr(r,'gh_net');});});}};}
 function ghEnter(tok){GHTOK=tok;return ghFetch('').then(function(r){if(!r.ok)throw {code:'gh_auth'};return r.json();}).then(function(j){if(j.permissions&&!j.permissions.push)throw {code:'gh_auth'};
   return ghFetch('/contents/index.html',{headers:{Accept:'application/vnd.github.raw+json'}});}).then(function(r){if(!r.ok)throw {code:'gh_net'};return r.text();}).then(function(t){
   var m=t.match(/id="app-state">([\s\S]*?)<\/script>/);if(m){try{S=JSON.parse(m[1]);}catch(e){}}
@@ -646,7 +648,7 @@ function publish(){
  if(!ART||ui.saving||!ui.dirty)return;
  ui.saving=true;ui.msg='';renderBar();
  var p;try{p=ART.publish(buildDoc());}catch(e){p=Promise.reject({code:'transform_error'});}
- p.then(function(){ui.saving=false;ui.dirty=false;ui.msg=(GH?'Publicado. Se ve online en 1 o 2 minutos.':'Publicado.');renderBar();}).catch(function(e){ui.saving=false;ui.msg=errMsg(e&&e.code);renderBar();});}
+ p.then(function(){ui.saving=false;ui.dirty=false;ui.msg=(GH?'Publicado. Se ve online en 1 o 2 minutos.':'Publicado.');renderBar();}).catch(function(e){ui.saving=false;var dt=e&&(e.detail||e.message);ui.msg=errMsg(e&&e.code)+(dt?' ['+String(dt).slice(0,160)+']':'');if(window.console)console.error(e);renderBar();});}
 
 /* ---------- eventos ---------- */
 root.addEventListener('click',function(e){
