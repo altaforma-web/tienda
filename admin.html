@@ -207,6 +207,13 @@ details.sg>summary{cursor:pointer;font:600 11.5px/1 var(--f-display);letter-spac
 .rm{background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;padding:4px 0}
 .tot{display:flex;justify-content:space-between;align-items:baseline;font:700 19px var(--f-display);font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--muted)}
+.orow{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.orow h3{font:600 15px var(--f-display)}.orow p{font-size:13px;color:var(--muted);margin-top:2px}
+.op{text-align:right;flex:none}.op b{font:700 16px var(--f-display);font-variant-numeric:tabular-nums}.op small{display:block;font-size:11.5px;color:var(--muted)}
+.osec{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.alias{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.alias b{font:700 18px var(--f-display);overflow-wrap:anywhere;min-width:0}
+.omsg{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 
 .in{width:100%;padding:11px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;border-radius:12px;min-width:0}
 textarea.in{min-height:84px;resize:vertical}
@@ -329,7 +336,7 @@ textarea.in{min-height:84px;resize:vertical}
 'use strict';
 var root=document.getElementById('root');
 var S=JSON.parse(document.getElementById('app-state').textContent);
-var ui={filter:'Todas',sel:{},edit:false,can:false,dirty:false,saving:false,msg:'',open:null,cartOpen:false,editor:null,settings:null,busy:'',stock:false,gh:false,fx:false,intro:true};
+var ui={filter:'Todas',sel:{},edit:false,can:false,dirty:false,saving:false,msg:'',open:null,cartOpen:false,editor:null,settings:null,busy:'',stock:false,gh:false,order:false,fx:false,intro:true};
 var A=null,ART=null,cart=[],GH=false,GHTOK='',GH_REPO='altaforma-web/tienda';
 try{cart=JSON.parse(localStorage.getItem('af-cart')||'[]')||[];}catch(e){cart=[];}
 function saveCart(){try{localStorage.setItem('af-cart',JSON.stringify(cart));}catch(e){}}
@@ -513,8 +520,25 @@ function cartHtml(){
  else{
   var items=L.map(function(l){return '<div class="ci"><div class="tile">'+visual(l.p,l.it.ci)+'</div><div style="min-width:0"><h3>'+esc(l.p.name)+'</h3><p>'+esc(l.c.name)+(l.it.size?' · Talle '+esc(l.it.size):'')+'</p><div class="qty"><button data-act="cqty" data-i="'+l.idx+'" data-d="-1" aria-label="Menos">−</button><span>'+l.it.qty+'</span><button data-act="cqty" data-i="'+l.idx+'" data-d="1" aria-label="Más">+</button></div></div><div style="text-align:right"><div class="price" style="justify-content:flex-end"><span class="pr">'+(l.p.price?money(l.p.price*l.it.qty):'A confirmar')+'</span></div><button class="rm" data-act="cdel" data-i="'+l.idx+'">Quitar</button></div></div>';}).join('');
   var go=wa?'<a class="btn acc full" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(orderText())+'">Pedir por WhatsApp</a>':(ig?'<a class="btn acc full" target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(ig)+'">Ir al Instagram para pedir</a>':'');
-  body='<div class="db">'+items+'<div class="tot"><span>Total</span><span>'+money(tot)+'</span></div>'+(unp?'<p class="note">'+unp+(unp===1?' producto tiene':' productos tienen')+' el precio a confirmar y no suma'+(unp===1?'':'n')+' al total.</p>':'')+'<p class="note">El pedido se confirma por mensaje. Ahí coordinamos stock, pago y envío.</p></div><div class="df">'+go+'<button class="btn ghost" data-act="cart-copy">Copiar pedido</button></div>';}
+  body='<div class="db">'+items+'<div class="tot"><span>Total</span><span>'+money(tot)+'</span></div>'+(unp?'<p class="note">'+unp+(unp===1?' producto tiene':' productos tienen')+' el precio a confirmar y no suma'+(unp===1?'':'n')+' al total.</p>':'')+'</div><div class="df"><button class="btn acc full" data-act="confirm-order">Confirmar pedido</button></div>';}
  return '<div class="ov side" data-act="ov-bg"><div class="drawer" role="dialog" aria-modal="true" aria-label="Carrito"><div class="dh"><h2>Tu carrito</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div>'+body+'</div></div>';}
+
+var ORDER_LAUNCH=Date.UTC(2026,11,10,5,30,0);
+function orderNo(){var L=cartLines(),sig=JSON.stringify(L.map(function(l){return [l.it.pid,l.it.ci,l.it.size,l.it.qty];})),o=null;
+ try{o=JSON.parse(localStorage.getItem('af-order')||'null');}catch(e){}
+ if(o&&o.sig===sig&&o.n)return o.n;
+ var n=50+Math.max(0,Math.floor((Date.now()-ORDER_LAUNCH)/60000));
+ try{localStorage.setItem('af-order',JSON.stringify({sig:sig,n:n}));}catch(e){}return n;}
+function orderMsg(n){var L=cartLines(),tot=0,t='Hola, hice este pedido n° '+n+' te envío mi comprobante de pago\n\n';
+ L.forEach(function(l){var d=l.p.name+' — '+l.c.name+(l.it.size?', talle '+l.it.size:'');if(l.p.price)tot+=l.p.price*l.it.qty;t+='• '+l.it.qty+' × '+d+(l.p.price?' ('+money(l.p.price)+' c/u)':'')+'\n';});
+ return t+'\nTotal: '+money(tot);}
+function orderHtml(){
+ var L=cartLines(),tot=0,s=S.settings,n=orderNo(),wa=waNum(s.whatsapp),al=(s.alias||'').trim();
+ L.forEach(function(l){if(l.p.price)tot+=l.p.price*l.it.qty;});
+ var rows=L.map(function(l){return '<div class="orow"><div style="min-width:0"><h3>'+esc(l.p.name)+'</h3><p>Color: '+esc(l.c.name)+(l.it.size?' · Talle: '+esc(l.it.size):'')+' · Cantidad: '+l.it.qty+'</p></div><div class="op"><b>'+(l.p.price?money(l.p.price):'A confirmar')+'</b><small>precio unitario</small></div></div>';}).join('');
+ var pay='<div class="osec"><span class="lb">Pagá por transferencia</span>'+(al?'<div class="alias"><b>'+esc(al)+'</b><button class="btn sm ghost" data-act="copy-alias">Copiar alias</button></div>'+(s.aliasName?'<p class="note">Titular: '+esc(s.aliasName)+'</p>':''):'<p class="note">Pedinos el alias por WhatsApp.</p>')+'<p class="note">Monto a transferir: <b style="color:var(--ink)">'+money(tot)+'</b></p></div>';
+ var msg=orderMsg(n),send='<div class="osec"><span class="lb">Enviá tu comprobante</span><p class="omsg">'+esc(msg).replace(/\n/g,'<br>')+'</p>'+(wa?'<a class="btn acc full" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(msg)+'">Enviar comprobante por WhatsApp</a>':'')+'</div>';
+ return '<div class="ov side" data-act="ov-bg"><div class="drawer" role="dialog" aria-modal="true" aria-label="Confirmar pedido"><div class="dh"><h2>Pedido n° '+n+'</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div><div class="db"><span class="lb">Tu compra</span>'+rows+'<div class="tot"><span>Total</span><span>'+money(tot)+'</span></div>'+pay+send+'</div><div class="df"><button class="btn ghost" data-act="order-back">Volver al carrito</button></div></div></div>';}
 
 function edHtml(){
  var d=ui.editor.draft;if(!d.table)d.table={};
@@ -555,6 +579,7 @@ function stHtml(){
  +'<div class="row2"><div class="f"><label class="lb" for="s-c">Portada: botón</label><input id="s-c" class="in" value="'+esc(d.hero.cta)+'" data-scope="st" data-bind="hero.cta"></div><div class="f"><label class="lb" for="s-b">Portada: sello</label><input id="s-b" class="in" value="'+esc(d.hero.badge||'')+'" data-scope="st" data-bind="hero.badge"></div></div>'
  +'<div class="f"><label class="lb" for="s-tk">Cinta móvil (separá con comas)</label><input id="s-tk" class="in" value="'+esc(d.ticker||'')+'" data-scope="st" data-bind="ticker"></div><div class="sep"></div>'
  +'<div class="f"><label class="lb" for="s-wa">WhatsApp para pedidos</label><input id="s-wa" class="in" inputmode="tel" placeholder="5493515551234" value="'+esc(d.whatsapp)+'" data-scope="st" data-bind="whatsapp"><p class="note" style="margin-top:6px">Con código de país y sin signos: 54 9 + código de área + número. Sin esto, el carrito manda al Instagram.</p></div>'
+ +'<div class="row2"><div class="f"><label class="lb" for="s-al">Alias para transferencias</label><input id="s-al" class="in" placeholder="tu.alias" value="'+esc(d.alias||'')+'" data-scope="st" data-bind="alias"></div><div class="f"><label class="lb" for="s-aln">Titular (opcional)</label><input id="s-aln" class="in" value="'+esc(d.aliasName||'')+'" data-scope="st" data-bind="aliasName"></div></div>'
  +'<div class="row2"><div class="f"><label class="lb" for="s-ig">Instagram</label><input id="s-ig" class="in" value="'+esc(d.instagram)+'" data-scope="st" data-bind="instagram"></div><div class="f"><label class="lb" for="s-city">Ubicación</label><input id="s-city" class="in" value="'+esc(d.city)+'" data-scope="st" data-bind="city"></div></div><div class="sep"></div>'
  +'<div><span class="lb">Logo</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="thumb" style="width:72px;height:40px" data-act="st-logo" aria-label="Subir logo">'+(lgu?'<span class="wm" style="position:static;display:block;width:100%;height:100%;opacity:.9;-webkit-mask-image:url('+esc(lgu)+');mask-image:url('+esc(lgu)+')"></span>':'+')+'</button><button class="btn sm ghost" data-act="st-logo">Subir logo</button>'+(d.logo?'<button class="btn sm ghost" data-act="st-nologo">Quitar</button>':'')+'</div><p class="note" style="margin-top:8px">Subilo en negro sobre fondo blanco o transparente. Se muestra del color del tema, claro u oscuro.</p></div><div class="sep"></div>'
  +'<div><span class="lb">Banner (diapositivas)</span><datalist id="s-cats">'+cats().map(function(c){return '<option value="'+esc(c)+'">';}).join('')+'</datalist><div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px">'+ban+'</div><button class="btn sm ghost" data-act="st-addban">+ Diapositiva</button><p class="note" style="margin-top:8px">Cada diapositiva usa tu foto de fondo si la subís (mejor horizontal) o el dibujo de la remera con su color.</p></div><div class="sep"></div>'
@@ -591,7 +616,7 @@ function ghEnter(tok){GHTOK=tok;return ghFetch('').then(function(r){if(!r.ok)ret
 function renderOv(){
  var ov=document.getElementById('ov'),prev=ov.querySelector('.dlg,.drawer'),sc=prev?prev.scrollTop:0,key=ov.getAttribute('data-k')||'';
  var k='',h='';
- if(ui.editor){k='ed';h=edHtml();}else if(ui.settings){k='st';h=stHtml();}else if(ui.stock){k='stk';h=stkHtml();}else if(ui.gh){k='gh';h=ghHtml();}else if(ui.open){k='pm';h=pmHtml();}else if(ui.cartOpen){k='cart';h=cartHtml();}
+ if(ui.editor){k='ed';h=edHtml();}else if(ui.settings){k='st';h=stHtml();}else if(ui.stock){k='stk';h=stkHtml();}else if(ui.gh){k='gh';h=ghHtml();}else if(ui.open){k='pm';h=pmHtml();}else if(ui.order){k='ord';h=orderHtml();}else if(ui.cartOpen){k='cart';h=cartHtml();}
  ov.setAttribute('data-k',k);ov.innerHTML=h;
  if(h&&key!==k){var fr=ov.firstElementChild;if(fr)fr.classList.add('enter');}
  if(h&&key===k){var n=ov.querySelector('.dlg,.drawer');if(n)n.scrollTop=sc;}
@@ -603,7 +628,7 @@ function setPath(o,path,v){var ks=path.split('.');for(var i=0;i<ks.length-1;i++)
 function newProduct(){return {id:'p'+Date.now().toString(36),name:'',category:ui.filter!=='Todas'?ui.filter:(cats()[0]||'Remeras'),shape:'tee',fabric:'',desc:'',price:null,oldPrice:null,soldOut:false,sizes:['S','M','L','XL'],colors:[{name:'Negro',hex:'#1d1d1f',img:''}],table:{}};}
 function dirty(){ui.dirty=true;ui.msg='';}
 function closeTop(){
- if(ui.editor)ui.editor=null;else if(ui.settings)ui.settings=null;else if(ui.stock){ui.stock=false;renderPage();}else if(ui.gh)ui.gh=false;else if(ui.open)ui.open=null;else if(ui.cartOpen)ui.cartOpen=false;
+ if(ui.editor)ui.editor=null;else if(ui.settings)ui.settings=null;else if(ui.stock){ui.stock=false;renderPage();}else if(ui.gh)ui.gh=false;else if(ui.open)ui.open=null;else if(ui.order){ui.order=false;ui.cartOpen=true;}else if(ui.cartOpen)ui.cartOpen=false;
  renderOv();}
 
 /* ---------- imágenes ---------- */
@@ -672,6 +697,9 @@ root.addEventListener('click',function(e){
   var ex=null;cart.forEach(function(it){if(it.pid===p.id&&it.ci===ui.open.color&&it.size===ui.open.size)ex=it;});
   var mx=maxQ(p,p.colors[ui.open.color],ui.open.size);if(ex)ex.qty=Math.max(1,Math.min(mx,ex.qty+ui.open.qty));else cart.push({pid:p.id,ci:ui.open.color,size:ui.open.size,qty:Math.max(1,Math.min(mx,ui.open.qty))});
   saveCart();ui.open=null;ui.cartOpen=true;renderPage();renderOv();return;}
+ if(a==='confirm-order'){if(!cart.length)return;ui.order=true;ui.cartOpen=false;renderOv();return;}
+ if(a==='order-back'){ui.order=false;ui.cartOpen=true;renderOv();return;}
+ if(a==='copy-alias'){var al2=(S.settings.alias||'').trim(),dn=function(m){t.textContent=m;setTimeout(function(){t.textContent='Copiar alias';},1800);};try{navigator.clipboard.writeText(al2).then(function(){dn('Copiado');},function(){dn('Copialo a mano');});}catch(x){dn('Copialo a mano');}return;}
  if(a==='cart-open'){ui.cartOpen=true;renderOv();return;}
  if(a==='cqty'){var it=cart[i];if(it){it.qty=Math.max(1,Math.min(cartMax(it),it.qty+d));saveCart();renderOv();renderPage();}return;}
  if(a==='cdel'){cart.splice(i,1);saveCart();renderOv();renderPage();return;}
@@ -731,7 +759,7 @@ if(!t.classList||!t.classList.contains('stk-in'))return;
  var p=find(t.getAttribute('data-pid'));if(!p)return;var ci=+t.getAttribute('data-ci'),c=ci<0?{name:'*'}:colList(p)[ci],z=t.getAttribute('data-s');
  p.stock=p.stock||{};var k=skey(c,z);if(t.value==='')delete p.stock[k];else p.stock[k]=Math.max(0,Math.floor(Number(t.value))||0);
  dirty();renderBar();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(ui.editor||ui.settings||ui.stock||ui.gh||ui.open||ui.cartOpen))closeTop();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(ui.editor||ui.settings||ui.stock||ui.gh||ui.open||ui.order||ui.cartOpen))closeTop();});
 
 /* ---------- arranque ---------- */
 migrateStock();
@@ -739,7 +767,7 @@ root.innerHTML='<div id="page"></div><div id="ov"></div><div id="bar"></div>';
 renderAll();
 var bPause=0;
 ['pointerdown','keydown','focusin','mouseover'].forEach(function(ev){root.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('.bnr'))bPause=Date.now()+12000;});});
-setInterval(function(){var t=document.getElementById('tr-banner');if(!t||document.hidden||Date.now()<bPause||ui.open||ui.cartOpen||ui.editor||ui.settings||ui.stock||t.children.length<2)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;bannerMove(1);},10000);
+setInterval(function(){var t=document.getElementById('tr-banner');if(!t||document.hidden||Date.now()<bPause||ui.open||ui.cartOpen||ui.editor||ui.settings||ui.stock||ui.order||t.children.length<2)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;bannerMove(1);},10000);
 var bJump;
 root.addEventListener('scroll',function(e){if(e.target&&e.target.id==='tr-banner'){syncBanner();clearTimeout(bJump);bJump=setTimeout(function(){var t=document.getElementById('tr-banner'),n=(S.settings.banners||[]).length;if(t&&n>1&&t.children[n]&&t.scrollLeft>=t.children[n].offsetLeft-2)t.scrollLeft=0;},150);}},true);
 root.addEventListener('keydown',function(e){var t=e.target;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&t.classList&&t.classList.contains('track')){e.preventDefault();if(t.id==='tr-banner')bannerMove(e.key==='ArrowRight'?1:-1);else carMove(t.id.slice(3),e.key==='ArrowRight'?1:-1,false);}});
