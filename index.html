@@ -329,8 +329,8 @@ textarea.in{min-height:84px;resize:vertical}
 'use strict';
 var root=document.getElementById('root');
 var S=JSON.parse(document.getElementById('app-state').textContent);
-var ui={filter:'Todas',sel:{},edit:false,can:false,dirty:false,saving:false,msg:'',open:null,cartOpen:false,editor:null,settings:null,busy:'',stock:false,fx:false,intro:true};
-var A=null,ART=null,cart=[];
+var ui={filter:'Todas',sel:{},edit:false,can:false,dirty:false,saving:false,msg:'',open:null,cartOpen:false,editor:null,settings:null,busy:'',stock:false,gh:false,fx:false,intro:true};
+var A=null,ART=null,cart=[],GH=false,GHTOK='',GH_REPO='altaforma-web/tienda';
 try{cart=JSON.parse(localStorage.getItem('af-cart')||'[]')||[];}catch(e){cart=[];}
 function saveCart(){try{localStorage.setItem('af-cart',JSON.stringify(cart));}catch(e){}}
 
@@ -467,7 +467,7 @@ function renderPage(){
  if(s.city)ct+='<div><dt>Ubicación</dt><dd>'+esc(s.city)+'</dd></div>';
  var cta=wa?'<a class="btn acc" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'">Escribinos por WhatsApp →</a>':(ig?'<a class="btn acc" target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(ig)+'">Escribinos por Instagram →</a>':'');
  html+='<section id="contacto" class="contact"><div class="wrap"><div class="cb">'+(lu?'<i class="wm" aria-hidden="true"></i>':'')+'<div><p class="sec-eye">// Contacto</p><h2>¿Hablamos <em>por mensaje?</em></h2><p class="sub">Contanos qué remeras querés y armamos tu pedido.</p>'+cta+'</div>'+(ct?'<dl class="cl">'+ct+'</dl>':'')+'</div></div></section>';
- html+='<footer class="ft"><div class="wrap"><a class="brand" href="#" data-act="top">'+bi+esc(s.brand)+'</a><p>© 2026 '+esc(s.brand)+(s.city?' · '+esc(s.city):'')+'</p></div></footer>';
+ html+='<footer class="ft"><div class="wrap"><a class="brand" href="#" data-act="top">'+bi+esc(s.brand)+'</a><p>© 2026 '+esc(s.brand)+(s.city?' · '+esc(s.city):'')+'</p>'+((GH&&!ui.can)?'<button class="rm" data-act="gh-login">Administrar</button>':'')+'</div></footer>';
  if(wa)html+='<a class="wa" href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">'+WA_ICON+'</a>';
  var pg=document.getElementById('page');pg.className=ui.intro?'intro':'';ui.intro=false;pg.innerHTML=html;
  document.querySelectorAll('.track').forEach(function(t){if(pos[t.id])t.scrollLeft=pos[t.id];});syncBanner();
@@ -481,7 +481,7 @@ function renderBar(){
  if(!ui.edit){el.innerHTML='<div class="abar mini"><button class="btn sm" data-act="edit-toggle">Editar tienda</button></div>';document.body.classList.remove('has-bar');return;}
  document.body.classList.add('has-bar');
  var st=ui.msg||(ui.busy?ui.busy:(ui.dirty?'Hay cambios sin publicar.':'Todo publicado.'));
- el.innerHTML='<div class="abar" role="region" aria-label="Edición de la tienda"><span class="st" aria-live="polite">'+esc(st)+'</span><button class="btn sm ghost" data-act="stock-open">Stock y precios</button><button class="btn sm ghost" data-act="settings-open">Portada y datos</button><button class="btn sm ghost" data-act="new-product">+ Producto</button><button class="btn sm ghost" data-act="edit-toggle">Ver como cliente</button><button class="btn sm" data-act="publish"'+((ui.dirty&&!ui.saving)?'':' disabled')+'>'+(ui.saving?'Publicando…':'Guardar y publicar')+'</button></div>';}
+ el.innerHTML='<div class="abar" role="region" aria-label="Edición de la tienda"><span class="st" aria-live="polite">'+esc(st)+'</span><button class="btn sm ghost" data-act="stock-open">Stock y precios</button>'+(GH?'<button class="btn sm ghost" data-act="gh-out">Salir</button>':'')+'<button class="btn sm ghost" data-act="settings-open">Portada y datos</button><button class="btn sm ghost" data-act="new-product">+ Producto</button><button class="btn sm ghost" data-act="edit-toggle">Ver como cliente</button><button class="btn sm" data-act="publish"'+((ui.dirty&&!ui.saving)?'':' disabled')+'>'+(ui.saving?'Publicando…':'Guardar y publicar')+'</button></div>';}
 
 /* ---------- overlays ---------- */
 function pmHtml(){
@@ -572,10 +572,22 @@ function stkHtml(){
   return '<section class="stk-p"><h3>'+esc(p.name)+(pOut(p)?' <span class="stk-ag">agotado</span>':'')+'</h3><div class="stk-pr"><label>Precio $<input class="in pr-in" type="number" min="0" step="100" inputmode="numeric" placeholder="–" value="'+(p.price==null?'':p.price)+'" data-pid="'+esc(p.id)+'" data-f="price" aria-label="Precio '+esc(p.name)+'"></label><label>Antes $<input class="in pr-in" type="number" min="0" step="100" inputmode="numeric" placeholder="sin tachar" value="'+(p.oldPrice==null?'':p.oldPrice)+'" data-pid="'+esc(p.id)+'" data-f="oldPrice" aria-label="Precio anterior '+esc(p.name)+'"></label></div><label class="stk-t">Total del producto, sin desglose <input class="in stk-in" type="number" min="0" step="1" inputmode="numeric" placeholder="–" value="'+pt+'" data-pid="'+esc(p.id)+'" data-ci="-1" data-s="*" aria-label="Total '+esc(p.name)+'"></label><div class="tw"><table class="stk">'+head+rows+'</table></div></section>';}).join('');
  return '<div class="ov side" data-act="ov-bg"><div class="drawer" style="width:min(720px,100%)" role="dialog" aria-modal="true" aria-label="Stock y precios"><div class="dh"><h2>Stock y precios</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div><div class="db"><p class="note">Cambiá el precio cuando quieras (y poné "Antes" para mostrar el descuento tachado). Cargá las unidades por color y talle, o solo el total si no tenés el desglose. <b>0</b> = agotado (se tacha en la tienda). <b>Vacío</b> = sin control, siempre disponible. El cliente no puede pedir más de lo que hay.</p>'+body+'</div><div class="df"><button class="btn" data-act="stock-save">Guardar y publicar</button><button class="btn ghost" data-act="close">Cerrar</button></div></div></div>';}
 
+function ghHtml(){return '<div class="ov" data-act="ov-bg"><div class="dlg narrow" role="dialog" aria-modal="true" aria-label="Administrar tienda"><div class="dh"><h2>Administrar tienda</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div><div class="db"><p class="note">Pegá tu token de GitHub (permiso Contents: lectura y escritura sobre este repositorio). Queda guardado solo en este navegador.</p><input id="gh-tok" class="in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><p class="err" id="gh-err" role="alert"></p></div><div class="df"><button class="btn" id="gh-go" data-act="gh-go">Entrar</button><button class="btn ghost" data-act="close">Cancelar</button></div></div></div>';}
+function b64(str){var b=new TextEncoder().encode(str),o='',i;for(i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o);}
+function ghFetch(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+GHTOK,Accept:'application/vnd.github+json'},opt.headers||{});return fetch('https://api.github.com/repos/'+GH_REPO+path,opt).catch(function(){throw {code:'gh_net'};});}
+function ghDoc(){return buildDoc().replace('<html><head><meta charset=utf8>','<html lang="es"><head><meta charset=utf8><title>Alta Forma</title>').replace('<body><title>Alta Forma</title><meta name="claude:viewport-fit-sides" content="cover">','<body>');}
+function ghShim(){return {publish:function(){
+  return ghFetch('/contents/index.html').then(function(r){if(r.status===401||r.status===403||r.status===404)throw {code:'gh_auth'};if(!r.ok)throw {code:'gh_net'};return r.json();}).then(function(j){
+   return ghFetch('/contents/index.html',{method:'PUT',body:JSON.stringify({message:'Actualización desde la web',content:b64(ghDoc()),sha:j.sha})}).then(function(r){if(r.status===401||r.status===403)throw {code:'gh_auth'};if(r.status===409||r.status===422)throw {code:'conflict'};if(!r.ok)throw {code:'gh_net'};});});}};}
+function ghEnter(tok){GHTOK=tok;return ghFetch('').then(function(r){if(!r.ok)throw {code:'gh_auth'};return r.json();}).then(function(j){if(j.permissions&&!j.permissions.push)throw {code:'gh_auth'};
+  return ghFetch('/contents/index.html',{headers:{Accept:'application/vnd.github.raw+json'}});}).then(function(r){if(!r.ok)throw {code:'gh_net'};return r.text();}).then(function(t){
+  var m=t.match(/id="app-state">([\s\S]*?)<\/script>/);if(m){try{S=JSON.parse(m[1]);}catch(e){}}
+  try{localStorage.setItem('af-gh',tok);}catch(e){}
+  ART=ghShim();ui.can=true;ui.edit=true;ui.gh=false;ui.dirty=false;ui.msg='';renderAll();});}
 function renderOv(){
  var ov=document.getElementById('ov'),prev=ov.querySelector('.dlg,.drawer'),sc=prev?prev.scrollTop:0,key=ov.getAttribute('data-k')||'';
  var k='',h='';
- if(ui.editor){k='ed';h=edHtml();}else if(ui.settings){k='st';h=stHtml();}else if(ui.stock){k='stk';h=stkHtml();}else if(ui.open){k='pm';h=pmHtml();}else if(ui.cartOpen){k='cart';h=cartHtml();}
+ if(ui.editor){k='ed';h=edHtml();}else if(ui.settings){k='st';h=stHtml();}else if(ui.stock){k='stk';h=stkHtml();}else if(ui.gh){k='gh';h=ghHtml();}else if(ui.open){k='pm';h=pmHtml();}else if(ui.cartOpen){k='cart';h=cartHtml();}
  ov.setAttribute('data-k',k);ov.innerHTML=h;
  if(h&&key!==k){var fr=ov.firstElementChild;if(fr)fr.classList.add('enter');}
  if(h&&key===k){var n=ov.querySelector('.dlg,.drawer');if(n)n.scrollTop=sc;}
@@ -587,7 +599,7 @@ function setPath(o,path,v){var ks=path.split('.');for(var i=0;i<ks.length-1;i++)
 function newProduct(){return {id:'p'+Date.now().toString(36),name:'',category:ui.filter!=='Todas'?ui.filter:(cats()[0]||'Remeras'),shape:'tee',fabric:'',desc:'',price:null,oldPrice:null,soldOut:false,sizes:['S','M','L','XL'],colors:[{name:'Negro',hex:'#1d1d1f',img:''}],table:{}};}
 function dirty(){ui.dirty=true;ui.msg='';}
 function closeTop(){
- if(ui.editor)ui.editor=null;else if(ui.settings)ui.settings=null;else if(ui.stock){ui.stock=false;renderPage();}else if(ui.open)ui.open=null;else if(ui.cartOpen)ui.cartOpen=false;
+ if(ui.editor)ui.editor=null;else if(ui.settings)ui.settings=null;else if(ui.stock){ui.stock=false;renderPage();}else if(ui.gh)ui.gh=false;else if(ui.open)ui.open=null;else if(ui.cartOpen)ui.cartOpen=false;
  renderOv();}
 
 /* ---------- imágenes ---------- */
@@ -629,12 +641,12 @@ function baseCss(){var st=document.head.querySelectorAll('style');for(var i=0;i<
 function buildDoc(){
  var css=document.getElementById('app-style').textContent,js=document.getElementById('app-script').textContent,st=JSON.stringify(S).replace(/</g,'\\u003c');
  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+baseCss()+'</style></head><body><title>Alta Forma</title><meta name="claude:viewport-fit-sides" content="cover"><style id="app-style">'+css+'</style><div id="root"></div><script type="application/json" id="app-state">'+st+'<\/script><script id="app-script">'+js+'<\/script></body></html>';}
-function errMsg(c){return {conflict:'Se publicó otra versión antes. Se recarga con la última.',not_writer:'Tu cuenta no puede guardar cambios en esta tienda.',not_granted:'Tu cuenta no puede guardar cambios en esta tienda.',too_large:'La tienda quedó muy pesada. Usá fotos más chicas.',rate_limited:'Esperá unos segundos y volvé a probar.'}[c]||'No se pudo publicar. Probá de nuevo.';}
+function errMsg(c){return {conflict:'Se publicó otra versión antes. Se recarga con la última.',not_writer:'Tu cuenta no puede guardar cambios en esta tienda.',not_granted:'Tu cuenta no puede guardar cambios en esta tienda.',gh_auth:'El token no tiene permiso o venció. Salí y volvé a entrar con uno nuevo.',gh_net:'No se pudo conectar con GitHub. Probá de nuevo.',too_large:'La tienda quedó muy pesada. Usá fotos más chicas.',rate_limited:'Esperá unos segundos y volvé a probar.'}[c]||'No se pudo publicar. Probá de nuevo.';}
 function publish(){
  if(!ART||ui.saving||!ui.dirty)return;
  ui.saving=true;ui.msg='';renderBar();
  var p;try{p=ART.publish(buildDoc());}catch(e){p=Promise.reject({code:'transform_error'});}
- p.then(function(){ui.saving=false;ui.dirty=false;ui.msg='Publicado.';renderBar();}).catch(function(e){ui.saving=false;ui.msg=errMsg(e&&e.code);renderBar();});}
+ p.then(function(){ui.saving=false;ui.dirty=false;ui.msg=(GH?'Publicado. Se ve online en 1 o 2 minutos.':'Publicado.');renderBar();}).catch(function(e){ui.saving=false;ui.msg=errMsg(e&&e.code);renderBar();});}
 
 /* ---------- eventos ---------- */
 root.addEventListener('click',function(e){
@@ -663,6 +675,10 @@ root.addEventListener('click',function(e){
  if(a==='cart-copy'){var txt=orderText(),done=function(m){t.textContent=m;setTimeout(function(){t.textContent='Copiar pedido';},1800);};
   try{navigator.clipboard.writeText(txt).then(function(){done('Copiado');},function(){done('No se pudo copiar');});}catch(x){done('No se pudo copiar');}return;}
  /* edición */
+ if(a==='gh-login'){ui.gh=true;renderOv();return;}
+ if(a==='gh-out'){try{localStorage.removeItem('af-gh');}catch(x){}GHTOK='';ART=null;ui.can=false;ui.edit=false;renderAll();return;}
+ if(a==='gh-go'){var tk=((document.getElementById('gh-tok')||{}).value||'').trim(),er=document.getElementById('gh-err');if(!tk){if(er)er.textContent='Pegá el token.';return;}t.disabled=true;t.textContent='Verificando…';
+  ghEnter(tk).catch(function(x){t.disabled=false;t.textContent='Entrar';GHTOK='';if(er)er.textContent=errMsg(x&&x.code);});return;}
  if(a==='stock-open'){ui.stock=true;renderOv();return;}
  if(a==='stock-save'){ui.stock=false;renderAll();publish();return;}
  if(a==='edit-toggle'){ui.edit=!ui.edit;renderPage();renderBar();return;}
@@ -711,7 +727,7 @@ if(!t.classList||!t.classList.contains('stk-in'))return;
  var p=find(t.getAttribute('data-pid'));if(!p)return;var ci=+t.getAttribute('data-ci'),c=ci<0?{name:'*'}:colList(p)[ci],z=t.getAttribute('data-s');
  p.stock=p.stock||{};var k=skey(c,z);if(t.value==='')delete p.stock[k];else p.stock[k]=Math.max(0,Math.floor(Number(t.value))||0);
  dirty();renderBar();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(ui.editor||ui.settings||ui.stock||ui.open||ui.cartOpen))closeTop();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(ui.editor||ui.settings||ui.stock||ui.gh||ui.open||ui.cartOpen))closeTop();});
 
 /* ---------- arranque ---------- */
 migrateStock();
@@ -724,7 +740,7 @@ var bJump;
 root.addEventListener('scroll',function(e){if(e.target&&e.target.id==='tr-banner'){syncBanner();clearTimeout(bJump);bJump=setTimeout(function(){var t=document.getElementById('tr-banner'),n=(S.settings.banners||[]).length;if(t&&n>1&&t.children[n]&&t.scrollLeft>=t.children[n].offsetLeft-2)t.scrollLeft=0;},150);}},true);
 root.addEventListener('keydown',function(e){var t=e.target;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&t.classList&&t.classList.contains('track')){e.preventDefault();if(t.id==='tr-banner')bannerMove(e.key==='ArrowRight'?1:-1);else carMove(t.id.slice(3),e.key==='ArrowRight'?1:-1,false);}});
 (function(){
- var c=window.claude;if(!c||!c.use)return;
+var c=window.claude;if(!c||!c.use){GH=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';if(GH){renderPage();var sv='';try{sv=localStorage.getItem('af-gh')||'';}catch(e){}if(sv)ghEnter(sv).catch(function(){});}return;}
  var g=function(n){try{return Promise.resolve(c.use(n)).catch(function(){return null;});}catch(e){return Promise.resolve(null);}};
  Promise.all([g('user'),g('assets'),g('artifact')]).then(function(r){
   var U=r[0];A=r[1];ART=r[2];
