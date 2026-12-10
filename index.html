@@ -467,7 +467,7 @@ function renderPage(){
  if(s.city)ct+='<div><dt>Ubicación</dt><dd>'+esc(s.city)+'</dd></div>';
  var cta=wa?'<a class="btn acc" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'">Escribinos por WhatsApp →</a>':(ig?'<a class="btn acc" target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(ig)+'">Escribinos por Instagram →</a>':'');
  html+='<section id="contacto" class="contact"><div class="wrap"><div class="cb">'+(lu?'<i class="wm" aria-hidden="true"></i>':'')+'<div><p class="sec-eye">// Contacto</p><h2>¿Hablamos <em>por mensaje?</em></h2><p class="sub">Contanos qué remeras querés y armamos tu pedido.</p>'+cta+'</div>'+(ct?'<dl class="cl">'+ct+'</dl>':'')+'</div></div></section>';
- html+='<footer class="ft"><div class="wrap"><a class="brand" href="#" data-act="top">'+bi+esc(s.brand)+'</a><p>© 2026 '+esc(s.brand)+(s.city?' · '+esc(s.city):'')+'</p>'+((GH&&!ui.can)?'<button class="rm" data-act="gh-login">Administrar</button>':'')+'</div></footer>';
+ html+='<footer class="ft"><div class="wrap"><a class="brand" href="#" data-act="top">'+bi+esc(s.brand)+'</a><p>© 2026 '+esc(s.brand)+(s.city?' · '+esc(s.city):'')+'</p>'+'</div></footer>';
  if(wa)html+='<a class="wa" href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">'+WA_ICON+'</a>';
  var pg=document.getElementById('page');pg.className=ui.intro?'intro':'';ui.intro=false;pg.innerHTML=html;
  document.querySelectorAll('.track').forEach(function(t){if(pos[t.id])t.scrollLeft=pos[t.id];});syncBanner();
@@ -676,7 +676,7 @@ root.addEventListener('click',function(e){
   try{navigator.clipboard.writeText(txt).then(function(){done('Copiado');},function(){done('No se pudo copiar');});}catch(x){done('No se pudo copiar');}return;}
  /* edición */
  if(a==='gh-login'){ui.gh=true;renderOv();return;}
- if(a==='gh-out'){try{localStorage.removeItem('af-gh');}catch(x){}GHTOK='';ART=null;ui.can=false;ui.edit=false;renderAll();return;}
+ if(a==='gh-out'){try{localStorage.removeItem('af-gh');}catch(x){}GHTOK='';ART=null;ui.can=false;ui.edit=false;ui.gh=true;renderAll();return;}
  if(a==='gh-go'){var tk=((document.getElementById('gh-tok')||{}).value||'').trim(),er=document.getElementById('gh-err');if(!tk){if(er)er.textContent='Pegá el token.';return;}t.disabled=true;t.textContent='Verificando…';
   ghEnter(tk).catch(function(x){t.disabled=false;t.textContent='Entrar';GHTOK='';if(er)er.textContent=errMsg(x&&x.code);});return;}
  if(a==='stock-open'){ui.stock=true;renderOv();return;}
@@ -740,7 +740,7 @@ var bJump;
 root.addEventListener('scroll',function(e){if(e.target&&e.target.id==='tr-banner'){syncBanner();clearTimeout(bJump);bJump=setTimeout(function(){var t=document.getElementById('tr-banner'),n=(S.settings.banners||[]).length;if(t&&n>1&&t.children[n]&&t.scrollLeft>=t.children[n].offsetLeft-2)t.scrollLeft=0;},150);}},true);
 root.addEventListener('keydown',function(e){var t=e.target;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&t.classList&&t.classList.contains('track')){e.preventDefault();if(t.id==='tr-banner')bannerMove(e.key==='ArrowRight'?1:-1);else carMove(t.id.slice(3),e.key==='ArrowRight'?1:-1,false);}});
 (function(){
-var c=window.claude;if(!c||!c.use){GH=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';if(GH){renderPage();var sv='';try{sv=localStorage.getItem('af-gh')||'';}catch(e){}if(sv)ghEnter(sv).catch(function(){});}return;}
+var c=window.claude;if(!c||!c.use){GH=/\/admin(\.html)?\/?$/.test(location.pathname)&&(/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:');if(GH){renderPage();var sv='';try{sv=localStorage.getItem('af-gh')||'';}catch(e){}if(sv)ghEnter(sv).catch(function(){ui.gh=true;renderOv();});else{ui.gh=true;renderOv();}}return;}
  var g=function(n){try{return Promise.resolve(c.use(n)).catch(function(){return null;});}catch(e){return Promise.resolve(null);}};
  Promise.all([g('user'),g('assets'),g('artifact')]).then(function(r){
   var U=r[0];A=r[1];ART=r[2];
