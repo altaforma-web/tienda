@@ -630,6 +630,19 @@ function orderNo(){var L=cartLines(),sig=JSON.stringify(L.map(function(l){return
  if(o&&o.sig===sig&&o.n)return o.n;
  var n=35+5*Math.max(0,Math.floor((Date.now()-ORDER_LAUNCH)/604800000));
  try{localStorage.setItem('af-order',JSON.stringify({sig:sig,n:n}));}catch(e){}return n;}
+var ORDER_NS='altaforma-tienda',ORDER_KEY='pedidos',ORDER_BASE=34;
+function orderSig(){return JSON.stringify(cartLines().map(function(l){return [l.it.pid,l.it.ci,l.it.size,l.it.qty];}));}
+function getOrderNo(cb){var sig=orderSig(),o=null;
+ try{o=JSON.parse(localStorage.getItem('af-order2')||'null');}catch(e){}
+ if(o&&o.sig===sig&&o.n)return cb(o.n);
+ var pub=/github\.io$/.test(location.hostname)&&!/\/admin(\.html)?\/?$/.test(location.pathname);
+ if(!pub||!window.fetch)return cb(orderNo());
+ var done=false,fin=function(n){if(done)return;done=true;cb(n);},ac=window.AbortController?new AbortController():null;
+ setTimeout(function(){if(ac)ac.abort();fin(orderNo());},7000);
+ fetch('https://api.counterapi.dev/v1/'+ORDER_NS+'/'+ORDER_KEY+'/up',{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(j){
+  var c=Number(j&&j.count);if(!(c>=1))throw 0;var n=ORDER_BASE+c;
+  try{localStorage.setItem('af-order2',JSON.stringify({sig:sig,n:n}));}catch(e){}fin(n);
+ }).catch(function(){fin(orderNo());});}
 function coLoad(){var c={};try{c=JSON.parse(localStorage.getItem('af-cust')||'{}')||{};}catch(e){}return c;}
 function coSave(){var c=ui.co;if(!c)return;try{localStorage.setItem('af-cust',JSON.stringify({name:c.name,phone:c.phone,addr:c.addr,city:c.city,zip:c.zip,ship:c.ship}));}catch(e){}}
 function coTotals(){var L=cartLines(),tot=0,unp=0;L.forEach(function(l){if(l.p.price)tot+=l.p.price*l.it.qty;else unp++;});var off=xferOff(),dsc=off?Math.round(tot*off/100):0;return {L:L,tot:tot,unp:unp,off:off,dsc:dsc,net:tot-dsc};}
@@ -852,8 +865,8 @@ root.addEventListener('click',function(e){
  if(a==='co-next'){var c0=ui.co,dg=(c0.phone||'').replace(/\D/g,'').length;
   if(!c0.name.trim())c0.err='Escribí tu nombre y apellido.';else if(dg<6)c0.err='Escribí un teléfono para poder avisarte.';else if(!c0.ship)c0.err='Elegí cómo querés recibir el pedido.';else if(c0.ship==='ship'&&(!c0.addr.trim()||!c0.city.trim()))c0.err='Completá la dirección y la localidad para el envío.';else c0.err='';
   if(!c0.err){c0.step=2;coSave();}renderOv();var f2=document.querySelector('.ov.full');if(f2)f2.scrollTop=0;return;}
- if(a==='co-confirm'){track('Lead');ui.co.n=orderNo();ui.co.step=3;renderOv();var f3=document.querySelector('.ov.full');if(f3)f3.scrollTop=0;return;}
- if(a==='co-new'){cart=[];saveCart();ui.co=null;renderAll();return;}
+ if(a==='co-confirm'){if(ui.co.busy)return;ui.co.busy=true;t.disabled=true;t.textContent='Confirmando…';track('Lead');getOrderNo(function(n){if(!ui.co)return;ui.co.busy=false;ui.co.n=n;ui.co.step=3;renderOv();var f3=document.querySelector('.ov.full');if(f3)f3.scrollTop=0;});return;}
+ if(a==='co-new'){try{localStorage.removeItem('af-order2');}catch(e){}cart=[];saveCart();ui.co=null;renderAll();return;}
  if(a==='copy-alias'){var al2=(S.settings.alias||'').trim(),dn=function(m){t.textContent=m;setTimeout(function(){t.textContent='Copiar alias';},1800);};try{navigator.clipboard.writeText(al2).then(function(){dn('Copiado');},function(){dn('Copialo a mano');});}catch(x){dn('Copialo a mano');}return;}
  if(a==='cart-open'){ui.cartOpen=true;renderOv();return;}
  if(a==='cqty'){var it=cart[i];if(it){it.qty=Math.max(1,Math.min(cartMax(it),it.qty+d));saveCart();renderOv();renderPage();}return;}
