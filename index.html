@@ -567,7 +567,7 @@ var ORDER_LAUNCH=Date.UTC(2026,11,18,3,0,0);
 function orderNo(){var L=cartLines(),sig=JSON.stringify(L.map(function(l){return [l.it.pid,l.it.ci,l.it.size,l.it.qty];})),o=null;
  try{o=JSON.parse(localStorage.getItem('af-order')||'null');}catch(e){}
  if(o&&o.sig===sig&&o.n)return o.n;
- var n=50+5*Math.max(0,Math.floor((Date.now()-ORDER_LAUNCH)/604800000));
+ var n=35+5*Math.max(0,Math.floor((Date.now()-ORDER_LAUNCH)/604800000));
  try{localStorage.setItem('af-order',JSON.stringify({sig:sig,n:n}));}catch(e){}return n;}
 function orderMsg(n){var L=cartLines(),tot=0,t='Hola, hice este pedido n° '+n+' te envío mi comprobante de pago\n\n';
  L.forEach(function(l){var d=l.p.name+' — '+l.c.name+(l.it.size?', talle '+l.it.size:'');if(l.p.price)tot+=l.p.price*l.it.qty;t+='• '+l.it.qty+' × '+d+(l.p.price?' ('+money(l.p.price)+' c/u)':'')+'\n';});
