@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T16:37:11.955Z",
+ "updated": "2026-12-23T17:34:58.336Z",
  "products": {
   "remera-de-nino": {
    "AZUL MARINO": {
@@ -46,7 +46,7 @@
     "M": 0,
     "L": 0,
     "XL": 5,
-    "XXL": 7
+    "XXL": 6
    },
    "CELESTE": {
     "XS": 1,
@@ -100,10 +100,10 @@
   "remera-peinada-regular": {
    "AZUL FRANCIA": {
     "S": 50,
-    "M": 23,
+    "M": 20,
     "L": 15,
-    "XL": 18,
-    "XXL": 7
+    "XL": 17,
+    "XXL": 6
    },
    "AZUL MARINO": {
     "S": 0,
@@ -138,7 +138,7 @@
     "S": 0,
     "M": 2,
     "L": 0,
-    "XL": 14,
+    "XL": 10,
     "XXL": 50
    },
    "GRIS MELANGE": {
@@ -166,7 +166,7 @@
     "S": 0,
     "M": 9,
     "L": 0,
-    "XL": 2,
+    "XL": 0,
     "XXL": 17
    },
    "OFFWHITE": {
@@ -189,7 +189,7 @@
     "M": 39,
     "L": 39,
     "XL": 38,
-    "XXL": 38
+    "XXL": 39
    },
    "VERDE AGUA": {
     "S": 32,
@@ -203,14 +203,14 @@
     "M": 50,
     "L": 50,
     "XL": 50,
-    "XXL": 32
+    "XXL": 33
    },
    "VERDE PETROLEO": {
     "S": 11,
     "M": 11,
     "L": 0,
     "XL": 4,
-    "XXL": 1
+    "XXL": 2
    }
   },
   "remera-peinada-oversize": {
@@ -220,7 +220,7 @@
     "M": 25,
     "L": 17,
     "XL": 19,
-    "XXL": 17
+    "XXL": 16
    },
    "AZUL MARINO": {
     "XS": 0,
@@ -276,7 +276,7 @@
     "M": 7,
     "L": 17,
     "XL": 22,
-    "XXL": 17
+    "XXL": 16
    },
    "VERDE INGLÉS": {
     "XS": 12,
@@ -284,7 +284,7 @@
     "M": 11,
     "L": 12,
     "XL": 15,
-    "XXL": 11
+    "XXL": 9
    }
   },
   "remera-cardada-regular": {
@@ -317,7 +317,7 @@
     "XXL": 41
    },
    "FUCSIA": {
-    "S": 8,
+    "S": 6,
     "M": 15,
     "L": 11,
     "XL": 16,
@@ -325,10 +325,10 @@
    },
    "GRIS MELANGE": {
     "S": 21,
-    "M": 21,
+    "M": 19,
     "L": 34,
-    "XL": 38,
-    "XXL": 43
+    "XL": 31,
+    "XXL": 35
    },
    "MARRON CHOCOLATE": {
     "S": 0,
@@ -365,7 +365,7 @@
     "S": 0,
     "M": 0,
     "L": 0,
-    "XL": 1,
+    "XL": 0,
     "XXL": 0
    },
    "BORDÓ": {
