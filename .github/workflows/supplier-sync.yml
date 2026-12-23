@@ -1,0 +1,25 @@
+name: Stock del proveedor
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['supplier/sync.js', '.github/workflows/supplier-sync.yml']
+permissions:
+  contents: write
+concurrency: supplier-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node supplier/sync.js
+      - name: Guardar si cambió
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add supplier/stock.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Stock del proveedor actualizado"
+          git pull --rebase origin main && git push origin HEAD:main
