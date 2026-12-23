@@ -12,12 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: node supplier/probe.js
         env:
-          SUP_URL: "https://nucleocreativo.com.ar/tienda/productos?categoria=b9b6c51a-db58-41c5-80e2-72435e974489"
+          X: 1
       - name: Guardar resultado
         run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git add supplier/probe && git commit -m "Probe proveedor" || echo nada
+          git add supplier/probe2 && git commit -m "Probe proveedor" || echo nada
           git pull --rebase origin main && git push origin HEAD:main
