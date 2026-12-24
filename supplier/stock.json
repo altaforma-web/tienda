@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T13:48:49.258Z",
+ "updated": "2026-12-24T14:39:02.994Z",
  "products": {
   "remera-de-nino": {
    "AZUL MARINO": {
@@ -254,6 +254,14 @@
     "XL": 0,
     "XXL": 0
    },
+   "GRIS TOPO OSCURO": {
+    "XS": 13,
+    "S": 12,
+    "M": 13,
+    "L": 12,
+    "XL": 12,
+    "XXL": 12
+   },
    "NEGRO": {
     "XS": 33,
     "S": 21,
@@ -375,6 +383,14 @@
     "L": 4,
     "XL": 5,
     "XXL": 13
+   },
+   "CHOCOLATE": {
+    "XS": 10,
+    "S": 12,
+    "M": 12,
+    "L": 12,
+    "XL": 12,
+    "XXL": 12
    },
    "FUCSIA": {
     "XS": 7,
