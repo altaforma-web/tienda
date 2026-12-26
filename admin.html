@@ -807,8 +807,9 @@ function ghErr(r,code){return r.text().then(function(t){var m='';try{m=JSON.pars
 function ghShim(){return {publish:function(){
   return ghFetch('/contents/').then(function(r){if(r.status===401||r.status===403||r.status===404)return ghErr(r,'gh_auth');if(!r.ok)return ghErr(r,'gh_net');return ghJson(r,'lista');}).then(function(l){
    var j=null;(Array.isArray(l)?l:[]).forEach(function(x){if(x&&x.name==='index.html')j=x;});if(!j)throw {code:'gh_net',detail:'No encuentro index.html en el repositorio'};
-   var body=JSON.stringify({message:'Actualización desde la web',content:b64(ghDoc()),sha:j.sha});
-   return ghFetch('/contents/index.html',{method:'PUT',body:body}).then(function(r){if(r.status===401||r.status===403)return ghErr(r,'gh_auth');if(r.status===409||r.status===422)return ghErr(r,'conflict');if(!r.ok)return ghErr(r,'gh_net');});});}};}
+   return ghFetch('/contents/index.html',{headers:{Accept:'application/vnd.github.raw+json'}}).then(function(rr){if(!rr.ok)return ghErr(rr,'gh_net');return rr.text();}).then(function(cur){var st=JSON.stringify(S).replace(/</g,'\\u003c'),n=0,doc=cur.replace(/(id="app-state">)[\s\S]*?(<\/script>)/,function(m,a,b){n++;return a+st+b;});if(!n)doc=ghDoc();
+   var body=JSON.stringify({message:'Actualización desde la web',content:b64(doc),sha:j.sha});
+   return ghFetch('/contents/index.html',{method:'PUT',body:body}).then(function(r){if(r.status===401||r.status===403)return ghErr(r,'gh_auth');if(r.status===409||r.status===422)return ghErr(r,'conflict');if(!r.ok)return ghErr(r,'gh_net');});});});}};}
 function ghEnter(tok){GHTOK=tok;return ghFetch('').then(function(r){if(!r.ok)return ghErr(r,'gh_auth');return ghJson(r,'repo');}).then(function(j){if(j.permissions&&!j.permissions.push)throw {code:'gh_auth'};
   return ghFetch('/contents/index.html',{headers:{Accept:'application/vnd.github.raw+json'}});}).then(function(r){if(!r.ok)return ghErr(r,'gh_net');return r.text();}).then(function(t){
   var m=t.match(/id="app-state">([\s\S]*?)<\/script>/);if(m){try{S=JSON.parse(m[1]);}catch(e){}}
