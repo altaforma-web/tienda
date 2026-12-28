@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T14:43:47.615Z",
+ "updated": "2026-12-28T15:38:30.475Z",
  "products": {
   "remera-de-nino": {
    "AZUL MARINO": {
@@ -94,7 +94,7 @@
     "M": 12,
     "L": 12,
     "XL": 11,
-    "XXL": 11
+    "XXL": 10
    }
   },
   "remera-peinada-regular": {
@@ -265,9 +265,9 @@
    "NEGRO": {
     "XS": 33,
     "S": 21,
-    "M": 17,
-    "L": 7,
-    "XL": 7,
+    "M": 16,
+    "L": 5,
+    "XL": 4,
     "XXL": 0
    },
    "OFFWHITE": {
@@ -335,7 +335,7 @@
     "S": 21,
     "M": 19,
     "L": 33,
-    "XL": 28,
+    "XL": 27,
     "XXL": 32
    },
    "MARRON CHOCOLATE": {
