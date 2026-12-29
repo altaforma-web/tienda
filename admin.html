@@ -672,19 +672,22 @@ function cmail(){try{return localStorage.getItem('af-cmail')||'';}catch(e){retur
 function mpAutoOk(){var u=String(S.settings.sheetUrl||'').trim();return !!S.settings.mpAuto&&/^https:\/\/script\.google(usercontent)?\.com\//.test(u);}
 function payPlan(){var g=payLink(),items=[],rest=0,tt=0,all=true;cartLines().forEach(function(l){if(l.p.price)tt+=l.p.price*l.it.qty;});var tl=totLinks();if(tt>0&&tl[tt])return [{label:'Tu pedido',url:tl[tt],amt:tt}];cartLines().forEach(function(l){if(!l.p.price)return;var u=okUrl(l.p.payLink);for(var q=0;q<l.it.qty;q++){if(u)items.push({label:l.p.name+' · '+l.c.name+(l.it.size?' · '+l.it.size:''),url:u,amt:l.p.price});else rest+=l.p.price;}});if(rest>0){if(g)items.push({label:items.length?'Resto del pedido':'Tu pedido',url:g,amt:rest,free:1});else return null;}return items.length?items:null;}
 function mpHtml(){var m=ui.mp,wa=waNum(S.settings.whatsapp),one=m.links.length===1;return '<div class="ov side" data-act="ov-bg"><div class="drawer" role="dialog" aria-modal="true" aria-label="Pago"><div class="dh"><h2>Pedido n° '+m.n+'</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div><div class="db"><div class="shb ok"><p><b>Total a pagar: '+money(m.tot)+'</b></p></div><p class="note">'+(one?'Se abrió Mercado Pago en otra pestaña. Si no se abrió, tocá el botón.':'Tu pedido tiene '+m.links.length+' pagos. Tocá cada botón y pagá con cualquier tarjeta.')+' Elegí tu medio de pago: tarjeta en cuotas o dinero en cuenta.</p>'+(m.warn&&/[?&]debug/.test(location.search)?'<p class="note" style="color:#555">Info técnica: '+esc(m.warn)+'</p>':'')+(m.err?'<p class="note" style="color:#b3261e">Pago automático no disponible (código: '+esc(m.err)+'). Usá los botones de abajo.</p>':'')+m.links.map(function(x){return '<a class="btn acc full" target="_blank" rel="noopener" href="'+esc(x.url)+'">'+(one?'Abrir Mercado Pago':'Pagar '+esc(x.label)+' · '+money(x.amt))+'</a>'+(x.free?'<p class="note" style="margin:-6px 0 6px">Ingresá el monto: <b>'+money(x.amt)+'</b></p>':'');}).join('')+'<p class="note" style="margin-top:14px">Cuando termines de pagar, mandanos el comprobante por WhatsApp así preparamos tu pedido.</p>'+(wa?'<a class="btn full" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(m.msg)+'">Enviar comprobante por WhatsApp</a>':'')+'</div><div class="df"><button class="rm" data-act="close" style="margin:0 auto">Cerrar</button></div></div></div>';}
-function PAYBLK(tot,wa){
- var T=coTotals(),mp=(payPlan()||(mpAutoOk()&&tot>0)),off=T.off&&tot>0?T.net:0;
- var h='<div class="tot"><span style="font:600 16px var(--f-body)">Total</span><span>'+money(tot)+'</span></div>';
- h+='<label class="plb">Tu nombre <small>(opcional)</small></label><input class="in cn-in" id="cn" placeholder="Nombre y apellido" autocomplete="name" value="'+esc(cname())+'">';
- h+='<div class="plt">Elegí cómo pagar</div>';
- if(mp){
-  h+='<div class="po main"><div class="poh"><b>Tarjeta o Mercado Pago</b><span class="tag">Recomendado</span></div><p>Pagás ahora, online. Cuotas según tu tarjeta.</p>'+(mpAutoOk()?'<input class="in cn-in" id="cm" type="email" placeholder="Tu email (para el comprobante)" autocomplete="email" inputmode="email" value="'+esc(cmail())+'">':'')+'<button class="btn acc full" data-act="mp-pay">Pagar '+money(tot)+'</button></div>';
- }
- if(wa)h+='<div class="po"><div class="poh"><b>Transferencia o efectivo</b>'+(off?'<span class="tag off">'+T.off+'% OFF</span>':'')+'</div><p>'+(off?'Pagás <b>'+money(off)+'</b> en vez de '+money(tot)+'. ':'')+'Armamos el pedido por WhatsApp y coordinamos envío o retiro.</p><button class="btn '+(mp?'ghost':'acc')+' full" data-act="wa-send">'+(mp?'Pedir por WhatsApp':'Finalizar por WhatsApp')+'</button></div>';
- else if(!mp)h+='<button class="btn acc full" data-act="checkout">Finalizar compra</button>';
- if(!mp&&ui.edit)h+='<button class="btn ghost full" data-act="settings-pay" style="border-style:dashed">+ Agregar link de pago de Mercado Pago</button>';
- h+='<p class="note" style="text-align:center;margin:0">🔒 Pago seguro por Mercado Pago · Compra protegida</p>';
+function nameOk(){var e=document.getElementById('cn'),v=e?e.value.trim():'';if(v.length<2){toast('Escrib\u00ed tu nombre para continuar');if(e){e.style.borderColor='#b3261e';e.focus();}return false;}return true;}
+function CARTFT(tot){
+ var h='<div class="tot"><span style="font:600 16px var(--f-body)">Subtotal</span><span>'+money(tot)+'</span></div>';
+ h+='<button class="btn acc full" data-act="pay-open">Continuar con la compra</button>';
  return h;}
+function payHtml(){
+ var T=coTotals(),tot=T.tot,wa=waNum(S.settings.whatsapp),mp=(payPlan()||(mpAutoOk()&&tot>0)),off=T.off&&tot>0?T.net:0;
+ var rows=T.L.map(function(l){return '<div class="sr"><div class="tile"><span class="qb">'+l.it.qty+'</span>'+visual(l.p,l.it.ci)+'</div><div style="min-width:0"><h3>'+esc(l.p.name)+'</h3><p>'+esc(l.c.name)+(l.it.size?' \u00b7 Talle '+esc(l.it.size):'')+'</p></div><div class="sp">'+(l.p.price?money(l.p.price*l.it.qty):'A confirmar')+'</div></div>';}).join('');
+ var sum='<aside class="cocard sum"><h2>Tu pedido</h2>'+rows+'<div class="sl"><span>Subtotal</span><span>'+money(tot)+'</span></div><div class="sl"><span>Env\u00edo</span><span>A coordinar</span></div><div class="sl big"><span>Total</span><span>'+money(tot)+'</span></div>'+(off?'<p class="note">Pagando por transferencia: <b>'+money(off)+'</b></p>':'')+'</aside>';
+ var m='<div class="cocard"><h2>Tus datos</h2><label class="plb">Nombre y apellido <small>*</small></label><input class="in cn-in" id="cn" placeholder="Nombre y apellido" autocomplete="name" value="'+esc(cname())+'"><h2 style="margin-top:6px">Eleg\u00ed c\u00f3mo pagar</h2>';
+ if(mp)m+='<div class="po main"><div class="poh"><b>Tarjeta o Mercado Pago</b><span class="tag">Recomendado</span></div><p>Pag\u00e1s ahora, online. Cuotas seg\u00fan tu tarjeta.</p>'+(mpAutoOk()?'<input class="in cn-in" id="cm" type="email" placeholder="Tu email (para el comprobante)" autocomplete="email" inputmode="email" value="'+esc(cmail())+'">':'')+'<button class="btn acc full" data-act="mp-pay">Pagar '+money(tot)+'</button></div>';
+ if(wa)m+='<div class="po"><div class="poh"><b>Transferencia</b>'+(off?'<span class="tag off">'+T.off+'% OFF</span>':'')+'</div><p>'+(off?'Pag\u00e1s <b>'+money(off)+'</b> en vez de '+money(tot)+'. ':'')+'Armamos el pedido por WhatsApp y te pasamos los datos para transferir. Env\u00edo o retiro lo coordinamos ah\u00ed.</p><button class="btn '+(mp?'ghost':'acc')+' full" data-act="wa-send">'+(mp?'Pedir por WhatsApp':'Finalizar por WhatsApp')+'</button></div>';
+ else if(!mp)m+='<p class="note">No hay medios de pago configurados.</p>';
+ if(!mp&&ui.edit)m+='<button class="btn ghost full" data-act="settings-pay" style="border-style:dashed">+ Agregar link de pago de Mercado Pago</button>';
+ m+='<p class="note" style="text-align:center;margin:0">\ud83d\udd12 Pago seguro por Mercado Pago \u00b7 Compra protegida</p></div>';
+ return '<div class="ov full" role="dialog" aria-modal="true" aria-label="Finalizar compra"><div class="cowrap"><div class="cohd"><h1>Finalizar compra</h1><button class="x" data-act="close" aria-label="Volver al carrito">\u00d7</button></div><button class="rm" data-act="close" style="margin:-6px 0 14px">\u2190 Volver al carrito</button><div class="cogrid">'+m+sum+'</div></div></div>';}
 function cartHtml(){
  if(ui.mp)return mpHtml();
  var L=cartLines(),tot=0,unp=0;
@@ -695,7 +698,7 @@ function cartHtml(){
  else{
   var items=L.map(function(l){return '<div class="ci"><div class="tile">'+visual(l.p,l.it.ci)+'</div><div style="min-width:0"><h3>'+esc(l.p.name)+'</h3><p>'+esc(l.c.name)+(l.it.size?' · Talle '+esc(l.it.size):'')+'</p><div class="qty"><button data-act="cqty" data-i="'+l.idx+'" data-d="-1" aria-label="Menos">−</button><span>'+l.it.qty+'</span><button data-act="cqty" data-i="'+l.idx+'" data-d="1" aria-label="Más">+</button></div></div><div style="text-align:right"><div class="price" style="justify-content:flex-end"><span class="pr">'+(l.p.price?money(l.p.price*l.it.qty):'A confirmar')+'</span></div><button class="rm" data-act="cdel" data-i="'+l.idx+'">Quitar</button></div></div>';}).join('');
   var go=wa?'<a class="btn acc full" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(orderText())+'">Pedir por WhatsApp</a>':(ig?'<a class="btn acc full" target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(ig)+'">Ir al Instagram para pedir</a>':'');
-  body='<div class="db">'+items+(unp?'<p class="note">'+unp+(unp===1?' producto tiene':' productos tienen')+' el precio a confirmar y no suma'+(unp===1?'':'n')+' al total.</p>':'')+'</div><div class="df" style="flex-direction:column;align-items:stretch;gap:12px">'+shipBar(tot)+PAYBLK(tot,wa)+'<button class="rm" data-act="close" style="align-self:center">Seguir comprando</button></div>';}
+  body='<div class="db">'+items+(unp?'<p class="note">'+unp+(unp===1?' producto tiene':' productos tienen')+' el precio a confirmar y no suma'+(unp===1?'':'n')+' al total.</p>':'')+'</div><div class="df" style="flex-direction:column;align-items:stretch;gap:12px">'+shipBar(tot)+CARTFT(tot)+'<button class="rm" data-act="close" style="align-self:center">Seguir comprando</button></div>';}
  return '<div class="ov side" data-act="ov-bg"><div class="drawer" role="dialog" aria-modal="true" aria-label="Carrito"><div class="dh"><h2>Tu carrito</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div>'+body+'</div></div>';}
 
 var ORDER_LAUNCH=Date.UTC(2026,11,18,3,0,0);
@@ -858,7 +861,7 @@ function renderOv(){
  var ov=document.getElementById('ov'),prev=ov.querySelector('.dlg,.drawer,.ov.full'),sc=prev?prev.scrollTop:0,key=ov.getAttribute('data-k')||'';
  var k='',h='';
  if(ui.open&&!ui.zoom)ppRefresh();
- if(ui.editor){k='ed';h=edHtml();}else if(ui.settings){k='st';h=stHtml();}else if(ui.stock){k='stk';h=stkHtml();}else if(ui.gh){k='gh';h=ghHtml();}else if(ui.zoom){k='zoom';h=zoomHtml();}else if(ui.co){k='co';h=coHtml();}else if(ui.cartOpen){k='cart';h=cartHtml();}
+ if(ui.editor){k='ed';h=edHtml();}else if(ui.settings){k='st';h=stHtml();}else if(ui.stock){k='stk';h=stkHtml();}else if(ui.gh){k='gh';h=ghHtml();}else if(ui.zoom){k='zoom';h=zoomHtml();}else if(ui.co){k='co';h=coHtml();}else if(ui.cartOpen&&ui.pay&&!ui.mp){k='pay';h=payHtml();}else if(ui.cartOpen){k='cart';h=cartHtml();}
   ov.setAttribute('data-k',k);ov.innerHTML=h;
  if(h&&key!==k){var fr=ov.firstElementChild;if(fr)fr.classList.add('enter');}
  if(h&&key===k){var n=ov.querySelector('.dlg,.drawer,.ov.full');if(n)n.scrollTop=sc;}
@@ -871,7 +874,7 @@ function setPath(o,path,v){var ks=path.split('.');for(var i=0;i<ks.length-1;i++)
 function newProduct(){return {id:'p'+Date.now().toString(36),name:'',category:ui.filter!=='Todas'?ui.filter:(cats()[0]||'Remeras'),shape:'tee',fabric:'',desc:'',price:null,oldPrice:null,soldOut:false,sizes:['S','M','L','XL'],colors:[{name:'Negro',hex:'#1d1d1f',img:''}],table:{}};}
 function dirty(){ui.dirty=true;ui.msg='';}
 function closeTop(){
- if(ui.editor)ui.editor=null;else if(ui.settings)ui.settings=null;else if(ui.stock){ui.stock=false;renderPage();}else if(ui.gh)ui.gh=false;else if(ui.zoom){zoomClose();}else if(ui.co){var wasEnd=ui.co.step===3;ui.co=null;ui.cartOpen=!wasEnd;}else if(ui.cartOpen){ui.cartOpen=false;ui.mp=null;}else if(ui.open){ui.open=null;ui.ppBack=1;try{if(history.state&&history.state.pp)history.back();}catch(e){}}
+ if(ui.editor)ui.editor=null;else if(ui.settings)ui.settings=null;else if(ui.stock){ui.stock=false;renderPage();}else if(ui.gh)ui.gh=false;else if(ui.zoom){zoomClose();}else if(ui.co){var wasEnd=ui.co.step===3;ui.co=null;ui.cartOpen=!wasEnd;}else if(ui.cartOpen&&ui.pay&&!ui.mp){ui.pay=false;}else if(ui.cartOpen){ui.cartOpen=false;ui.mp=null;ui.pay=false;}else if(ui.open){ui.open=null;ui.ppBack=1;try{if(history.state&&history.state.pp)history.back();}catch(e){}}
  renderOv();if(ui.ppBack){ui.ppBack=0;renderPage();window.scrollTo(0,ui.ppY||0);}}
 
 /* ---------- imágenes ---------- */
@@ -957,16 +960,17 @@ root.addEventListener('click',function(e){
   var mx=maxQ(p,p.colors[ui.open.color],ui.open.size);if(ex)ex.qty=Math.max(1,Math.min(mx,ex.qty+ui.open.qty));else cart.push({pid:p.id,ci:ui.open.color,size:ui.open.size,qty:Math.max(1,Math.min(mx,ui.open.qty))});
   saveCart();ui.cartOpen=true;renderPage();renderOv();track('AddToCart',{content_name:p.name,value:p.price||0,currency:'ARS'});return;}
  if(a==='checkout'){if(!cart.length)return;track('InitiateCheckout');ui.co=Object.assign({step:1,ship:'',name:'',phone:'',addr:'',city:'',zip:'',err:'',n:0},coLoad());ui.co.step=1;ui.co.err='';ui.co.n=0;ui.cartOpen=false;renderOv();return;}
- if(a==='wa-send'){if(!cart.length||ui.sending)return;var wn=waNum(S.settings.whatsapp);if(!wn)return;ui.sending=true;t.disabled=true;t.textContent='Abriendo WhatsApp…';
+ if(a==='pay-open'){if(!cart.length)return;ui.pay=true;ui.cartOpen=true;track('InitiateCheckout');renderOv();var _o=document.querySelector('#ov .ov.full');if(_o)_o.scrollTop=0;return;}
+ if(a==='wa-send'){if(!cart.length||ui.sending)return;var wn=waNum(S.settings.whatsapp);if(!wn)return;if(!nameOk())return;ui.sending=true;t.disabled=true;t.textContent='Abriendo WhatsApp…';
   var nm=(document.getElementById('cn')||{}).value;ui.cx={name:(nm==null?cname():nm).trim(),phone:'',ship:'',addr:'',city:'',zip:''};ui.co=null;
   var win=null;try{win=window.open('','_blank');}catch(x){}
   track('InitiateCheckout');track('Lead');
   getOrderNo(function(n){ui.sending=false;sheetSend(n);var url='https://wa.me/'+wn+'?text='+encodeURIComponent(orderMsg(n));
    try{localStorage.removeItem('af-order2');}catch(x){}
    if(win&&!win.closed){win.location.href=url;}else{location.href=url;}
-   cart=[];saveCart();ui.cartOpen=false;renderAll();toast('Pedido n° '+n+' enviado a WhatsApp');});return;}
- if(a==='settings-pay'){ui.cartOpen=false;ui.settings={draft:clone(S.settings)};renderOv();setTimeout(function(){var e=document.getElementById('s-pl');if(e){e.scrollIntoView({block:'center'});e.focus();}},60);return;}
- if(a==='mp-pay'){if(!cart.length||ui.sending)return;var plan=payPlan(),auto=mpAutoOk(),em='';if(auto){em=((document.getElementById('cm')||{}).value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Escribí tu email para pagar con tarjeta');var ce=document.getElementById('cm');if(ce)ce.focus();return;}else{try{localStorage.setItem('af-cmail',em);}catch(x){}}}
+   cart=[];saveCart();ui.cartOpen=false;ui.pay=false;renderAll();toast('Pedido n° '+n+' enviado a WhatsApp');});return;}
+ if(a==='settings-pay'){ui.cartOpen=false;ui.pay=false;ui.settings={draft:clone(S.settings)};renderOv();setTimeout(function(){var e=document.getElementById('s-pl');if(e){e.scrollIntoView({block:'center'});e.focus();}},60);return;}
+ if(a==='mp-pay'){if(!cart.length||ui.sending)return;if(!nameOk())return;var plan=payPlan(),auto=mpAutoOk(),em='';if(auto){em=((document.getElementById('cm')||{}).value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Escribí tu email para pagar con tarjeta');var ce=document.getElementById('cm');if(ce)ce.focus();return;}else{try{localStorage.setItem('af-cmail',em);}catch(x){}}}
   ui.sending=true;t.disabled=true;t.textContent='Abriendo Mercado Pago…';
   var nm2=(document.getElementById('cn')||{}).value;ui.cx={name:(nm2==null?cname():nm2).trim(),phone:'',ship:'',addr:'',city:'',zip:''};ui.co=null;
   var win2=null;if(auto||plan.length===1){try{win2=window.open('','_blank');}catch(x){}}
@@ -974,7 +978,7 @@ root.addEventListener('click',function(e){
   getOrderNo(function(n){sheetSend(n);var T2=coTotals(),msg=orderMsg(n).replace(/^Hola! Quiero confirmar este pedido n° \d+/,'Hola! Hice el pedido n° '+n+' y lo pagué con Mercado Pago (tarjeta en cuotas). Te envío el comprobante').replace('Total productos:','Total pagado:');
    try{localStorage.removeItem('af-order2');}catch(x){}
    var fin=function(links){ui.sending=false;if(links.length===1){if(win2&&!win2.closed){win2.location.href=links[0].url;}else{window.open(links[0].url,'_blank');}}else if(win2){try{win2.close();}catch(x){}}
-    ui.mp={n:n,tot:(links.length===1&&links[0].amt)||T2.tot,msg:msg,links:links,err:ui.mpErr||'',warn:ui.mpWarn||''};ui.mpErr='';ui.mpWarn='';cart=[];saveCart();ui.cartOpen=true;renderAll();};
+    ui.mp={n:n,tot:(links.length===1&&links[0].amt)||T2.tot,msg:msg,links:links,err:ui.mpErr||'',warn:ui.mpWarn||''};ui.mpErr='';ui.mpWarn='';cart=[];saveCart();ui.cartOpen=true;ui.pay=false;renderAll();};
    var fail=function(code){ui.mpErr=String(code||'sin_respuesta').slice(0,60);if(plan){fin(plan);return;}ui.sending=false;if(win2){try{win2.close();}catch(x){}}toast('No se pudo abrir Mercado Pago. Probá de nuevo o pedí por WhatsApp.');renderOv();};
    if(!auto){fin(plan);return;}
    var cu=12;
