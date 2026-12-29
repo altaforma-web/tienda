@@ -639,12 +639,13 @@ var H3={i:0,ry:0,vy:0,drag:false,sx:0,sy:0,lx:0,moved:0,t0:0,vis:false,raf:0,hx:
 try{H3.rm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
 function h3It(p,mk){var c=p.colors[0],b=c.imgs&&c.imgs[0]?imgUrl(c.imgs[0]):'';return {id:p.id,p:p,f:imgUrl(c.img),b:b,mock:0};}
 function h3List(){var L=S.products.filter(function(p){return !pOut(p)&&p.colors&&p.colors[0]&&imgUrl(p.colors[0].img);});
- var f=L.filter(function(p){return p.featured;}),o=L.filter(function(p){return !p.featured;}),R=f.concat(o).slice(0,5).map(h3It),hm=S.settings.heroMock;
- if(hm&&imgUrl(hm.front)&&imgUrl(hm.back)){var mp=find(hm.pid);if(mp){R=R.filter(function(x){return x.id!==mp.id;});R.unshift({id:mp.id,p:mp,f:imgUrl(hm.front),b:imgUrl(hm.back),mock:1});}}
- return R.slice(0,6);}
+ var f=L.filter(function(p){return p.featured;}),o=L.filter(function(p){return !p.featured;}),R=f.concat(o).map(h3It),ms=[];
+ (S.settings.heroMocks||[]).forEach(function(hm){var mp=hm&&imgUrl(hm.front)&&imgUrl(hm.back)?find(hm.pid):null;if(mp)ms.push({id:mp.id,p:mp,f:imgUrl(hm.front),b:imgUrl(hm.back),mock:1,nt:hm.thick===0});});
+ R=R.filter(function(x){return !ms.some(function(m){return m.id===x.id;});});
+ return ms.concat(R).slice(0,6);}
 function h3On(){return S.settings.hero3d!=='0'&&h3List().length>0;}
 function h3Front(it){return '<img src="'+esc(it.f)+'" alt="'+esc(it.p.name.replace(/\|/g,'·'))+' (frente)" draggable="false" decoding="async">';}
-function h3Lays(it){if(!it.mock)return '';var h='';for(var k=-5;k<=5;k+=2)h+='<div class="h3-lay" style="transform:translateZ('+k+'px)"><img src="'+esc(it.f)+'" alt="" draggable="false"></div>';return h;}
+function h3Lays(it){if(!it.mock||it.nt)return '';var h='';for(var k=-5;k<=5;k+=2)h+='<div class="h3-lay" style="transform:translateZ('+k+'px) scale(.92)"><img src="'+esc(it.f)+'" alt="" draggable="false"></div>';return h;}
 function h3Back(it){var p=it.p,u=it.b;
  return u?'<img src="'+esc(u)+'" alt="'+(it.mock?'Espalda':'')+'" draggable="false" decoding="async" loading="lazy">':'<div class="plate"><i class="lg" aria-hidden="true"></i><b>'+esc(S.settings.brand||'ALTA FORMA')+'</b><small>'+esc(p.name.replace(/\|.*/,'').trim())+'</small></div>';}
 function h3Cap(it){var p=it.p,pr=p.price?money(p.price):'',x=xferOff();return '<b>'+esc(p.name.replace(/\s*\|\s*/g,' · '))+'</b><span>'+pr+(x&&p.price?' · '+x+'% OFF con transferencia':'')+'</span>';}
