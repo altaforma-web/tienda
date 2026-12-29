@@ -465,7 +465,7 @@ function tee(shape,h){var k=PATH[shape]?shape:'tee';
  return '<svg viewBox="0 0 200 206" aria-hidden="true"><path d="'+PATH[k]+'" fill="'+hex(h)+'" stroke="rgba(0,0,0,.3)" stroke-width="1.5" stroke-linejoin="round"/><path d="'+NECK[k]+'" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.5" stroke-linecap="round"/></svg>';}
 function visual(p,ci){var c=p.colors[ci]||p.colors[0];var u=c?imgUrl(c.img):'';
  return u?'<img src="'+esc(u)+'" alt="'+esc(p.name+(c?' '+c.name:''))+'" loading="lazy">':tee(p.shape,c?c.hex:'#999');}
-function cuoHtml(p){if(!p.price||Number(S.settings.cuotas)===0)return '';return '<p class="cuo">Pagá en cuotas con tarjeta o con dinero en cuenta</p>';}
+function cuoHtml(p){return '';}
 function priceHtml(p){
  if(!p.price)return '<div class="price"><span class="pr ask">Consultar precio</span></div>';
  var o=disc(p);
