@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T17:14:27.159Z",
+ "updated": "2026-12-29T18:05:48.487Z",
  "products": {
   "remera-de-nino": {
    "AZUL MARINO": {
@@ -335,8 +335,8 @@
     "S": 21,
     "M": 17,
     "L": 29,
-    "XL": 25,
-    "XXL": 31
+    "XL": 17,
+    "XXL": 29
    },
    "MARRON CHOCOLATE": {
     "S": 0,
