@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset=utf8><title>Alta Forma</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><style id="app-style">
+<!doctype html><html lang="es" data-theme="light"><head><meta charset=utf8><title>Alta Forma</title><meta name="color-scheme" content="light"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><style id="app-style">
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@500;600;700&display=swap');
 /* Layout: tienda editorial oscura. Cabecera de vidrio, portada con titular y cursiva de acento, cinta móvil, grilla 4:5 que se eleva al pasar, pasos, preguntas y bloque de contacto. Cajones con deslizamiento suave. */
 :root{
@@ -11,9 +11,9 @@
   color-scheme:dark;
 }
 @media (prefers-color-scheme: light){
-  :root:not([data-theme="dark"]){--bg:#eceae5;--surface:#f7f5f1;--tile:#d8c8b6;--brown:#c4ad94;--ink:#1a1612;--muted:#6a645b;--line:#d3cec5;--accent:#2563eb;--accent-text:#1d4ed8;--accent-ink:#ffffff;--glass:rgba(236,234,229,.86);--shadow:0 18px 36px rgba(26,22,18,.16);color-scheme:light}
+  :root:not([data-theme="dark"]){--bg:#ffffff;--surface:#f5f4f1;--tile:#d8c8b6;--brown:#c4ad94;--ink:#1a1612;--muted:#6a645b;--line:#d3cec5;--accent:#2563eb;--accent-text:#1d4ed8;--accent-ink:#ffffff;--glass:rgba(255,255,255,.88);--shadow:0 18px 36px rgba(26,22,18,.16);color-scheme:light}
 }
-:root[data-theme="light"]{--bg:#eceae5;--surface:#f7f5f1;--tile:#d8c8b6;--brown:#c4ad94;--ink:#1a1612;--muted:#6a645b;--line:#d3cec5;--accent:#2563eb;--accent-text:#1d4ed8;--accent-ink:#ffffff;--glass:rgba(236,234,229,.86);--shadow:0 18px 36px rgba(26,22,18,.16);color-scheme:light}
+:root[data-theme="light"]{--bg:#ffffff;--surface:#f5f4f1;--tile:#d8c8b6;--brown:#c4ad94;--ink:#1a1612;--muted:#6a645b;--line:#d3cec5;--accent:#2563eb;--accent-text:#1d4ed8;--accent-ink:#ffffff;--glass:rgba(255,255,255,.88);--shadow:0 18px 36px rgba(26,22,18,.16);color-scheme:light}
 
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
@@ -433,7 +433,7 @@ textarea.in{min-height:84px;resize:vertical}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .xcard{color:#16794c}}
 :root[data-theme="light"] .xcard{color:#16794c}
 /* ---- hero 3D ---- */
-.h3d{--h3-bg:#e8e6e1;--h3-ink:#14120f;position:relative;overflow:hidden;isolation:isolate;color:var(--h3-ink);background:radial-gradient(120% 80% at 50% 38%,#f3f1ed 0%,#e6e3dd 55%,#d9d5ce 100%);padding-block:clamp(14px,3vw,28px) clamp(26px,4vw,44px)}
+.h3d{--h3-bg:#e8e6e1;--h3-ink:#14120f;position:relative;overflow:hidden;isolation:isolate;color:var(--h3-ink);background:radial-gradient(120% 80% at 50% 38%,#ffffff 0%,#f4f3ef 60%,#e9e7e2 100%);padding-block:clamp(14px,3vw,28px) clamp(26px,4vw,44px)}
 .h3d::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.018) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.014) 0 1px,transparent 1px 4px)}
 .h3-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);z-index:-1;pointer-events:none;white-space:nowrap;text-align:center;font:900 clamp(120px,27vw,420px)/.82 var(--f-display);letter-spacing:-.06em;color:var(--h3-ink);opacity:.055;user-select:none}
 .h3-x{position:absolute;width:18px;height:18px;opacity:.35;pointer-events:none;z-index:0}
@@ -994,7 +994,7 @@ function stkHtml(){
 function ghHtml(){return '<div class="ov" data-act="ov-bg"><div class="dlg narrow" role="dialog" aria-modal="true" aria-label="Administrar tienda"><div class="dh"><h2>Administrar tienda</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div><div class="db"><p class="note">Pegá tu token de GitHub (permiso Contents: lectura y escritura sobre este repositorio). Queda guardado solo en este navegador.</p><input id="gh-tok" class="in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><p class="err" id="gh-err" role="alert"></p></div><div class="df"><button class="btn" id="gh-go" data-act="gh-go">Entrar</button><button class="btn ghost" data-act="close">Cancelar</button></div></div></div>';}
 function b64(str){var b=new TextEncoder().encode(str),o='',i;for(i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o);}
 function ghFetch(path,opt){opt=opt||{};opt.cache='no-store';opt.headers=Object.assign({Authorization:'Bearer '+GHTOK,Accept:'application/vnd.github+json'},opt.headers||{});return fetch('https://api.github.com/repos/'+GH_REPO+path,opt).catch(function(){throw {code:'gh_net'};});}
-function ghDoc(){return buildDoc().replace('<html><head><meta charset=utf8>','<html lang="es"><head><meta charset=utf8><title>Alta Forma</title>').replace('<body><title>Alta Forma</title><meta name="claude:viewport-fit-sides" content="cover">','<body>');}
+function ghDoc(){return buildDoc().replace('<html data-theme="light"><head><meta charset=utf8>','<html lang="es" data-theme="light"><head><meta charset=utf8><title>Alta Forma</title>').replace('<body><title>Alta Forma</title><meta name="claude:viewport-fit-sides" content="cover">','<body>');}
 function ghJson(r,w){return r.text().then(function(t){try{return JSON.parse(t);}catch(e){throw {code:'gh_net',detail:w+' HTTP '+r.status+' '+(r.headers.get('content-type')||'')+' → '+t.slice(0,70).replace(/\s+/g,' ')};}});}
 function ghErr(r,code){return r.text().then(function(t){var m='';try{m=JSON.parse(t).message||'';}catch(e){m=t;}throw {code:code,detail:'GitHub '+r.status+(m?': '+m:'')};});}
 function ghShim(){return {publish:function(){
@@ -1090,7 +1090,7 @@ function baseCss(){var st=document.head.querySelectorAll('style');for(var i=0;i<
  return ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';}
 function buildDoc(){
  var css=document.getElementById('app-style').textContent,js=document.getElementById('app-script').textContent,st=JSON.stringify(S).replace(/</g,'\\u003c');
- return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+baseCss()+'</style></head><body><title>Alta Forma</title><meta name="claude:viewport-fit-sides" content="cover"><style id="app-style">'+css+'</style><div id="root"></div><script type="application/json" id="app-state">'+st+'<\/script><script id="app-script">'+js+'<\/script></body></html>';}
+ return '<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+baseCss()+'</style></head><body><title>Alta Forma</title><meta name="claude:viewport-fit-sides" content="cover"><style id="app-style">'+css+'</style><div id="root"></div><script type="application/json" id="app-state">'+st+'<\/script><script id="app-script">'+js+'<\/script></body></html>';}
 function errMsg(c){return {conflict:'Se publicó otra versión antes. Se recarga con la última.',not_writer:'Tu cuenta no puede guardar cambios en esta tienda.',not_granted:'Tu cuenta no puede guardar cambios en esta tienda.',gh_auth:'El token no tiene permiso o venció. Salí y volvé a entrar con uno nuevo.',gh_net:'No se pudo conectar con GitHub. Probá de nuevo.',too_large:'La tienda quedó muy pesada. Usá fotos más chicas.',rate_limited:'Esperá unos segundos y volvé a probar.'}[c]||'No se pudo publicar. Probá de nuevo.';}
 function publish(){
  if(!ART||ui.saving||!ui.dirty)return;
