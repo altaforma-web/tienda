@@ -663,7 +663,7 @@ function h3dHtml(){
  var lg=S.settings.logo?'<i class="lg" aria-hidden="true"></i>':'';
  return '<section class="h3d" id="h3d" aria-label="Destacado de la colección"><div class="h3-word" aria-hidden="true">ALTA<br>FORMA</div>'
  +'<i class="h3-x a" aria-hidden="true"></i><i class="h3-x b" aria-hidden="true"></i><i class="h3-x c" aria-hidden="true"></i><i class="h3-x d" aria-hidden="true"></i>'
- +'<div class="wrap h3-in"><div class="h3-top"><span class="h3-logo">'+lg+esc(S.settings.brand||'ALTA FORMA')+'</span><span class="h3-no" id="h3-no">'+String(i+1).padStart(2,'0')+' / '+String(L.length).padStart(2,'0')+'</span></div>'
+ +'<div class="wrap h3-in">'
  +'<div class="h3-grid"><div class="h3-l"><p class="h3-k">NEW DROP · CÓRDOBA, ARG</p><h2 class="h3-h"><i>FORGE</i> <i>YOUR</i> <span>PATH</span></h2></div>'
  +'<div class="h3-c"><div class="h3-stage'+(it.mock?' mock':'')+(it.mock&&it.sd?' m3s':'')+'" id="h3-stage" tabindex="0" role="button" aria-label="Remera flotante. Arrastrá para girarla, tocá para ver el producto"><div class="h3-float" id="h3-float"><div class="h3-obj'+(it.mock&&it.sd?' m3':'')+'" id="h3-obj">'+h3Inner(it)+'</div></div><div class="h3-shadow" id="h3-sh"></div></div>'
  +'<div class="h3-hint" id="h3-hint"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="36" rx="26" ry="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5"/><path d="M52 28l6 6-8 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b id="h3-deg">360°</b> Arrastrá para girar</span><button class="h3-flip" data-act="h3-flip" aria-label="Girar prenda">↻</button></div></div>'
