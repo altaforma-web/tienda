@@ -830,7 +830,7 @@ var bn=s.benefits||[];
  if(s.city)ct+='<div><dt>Ubicación</dt><dd>'+esc(s.city)+'</dd></div>';
  var cta=wa?'<a class="btn acc" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'">Escribinos por WhatsApp →</a>':(ig?'<a class="btn acc" target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(ig)+'">Escribinos por Instagram →</a>':'');
  html+=accHtml('contacto','// Contacto','¿Hablamos <em>por mensaje?</em>','<div class="cb">'+(lu?'<i class="wm" aria-hidden="true"></i>':'')+'<div><p class="sub">Contanos qué remeras querés y armamos tu pedido.</p>'+cta+'</div>'+(ct?'<dl class="cl">'+ct+'</dl>':'')+'</div>');
- html+='<footer class="ft"><div class="wrap"><a class="brand" href="#" data-act="top">'+bi+esc(s.brand)+'</a><p>© 2026 '+esc(s.brand)+(s.city?' · '+esc(s.city):'')+'</p>'+'</div></footer>';
+ html+='<footer class="ft"><div class="wrap"><a class="brand" href="#" data-act="top">'+bi+esc(s.brand)+'</a><p>© '+new Date().getFullYear()+' '+esc(s.brand)+(s.city?' · '+esc(s.city):'')+'</p>'+'</div></footer>';
  if(wa)html+='<a class="wa" href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">'+WA_ICON+'</a>';
  var inPP=ui.open&&find(ui.open.id);if(inPP){var hi=html.indexOf('</header>')+9,ci2=html.indexOf('<section id="contacto"');if(hi>8&&ci2>hi)html=html.slice(0,hi)+ppHtml()+html.slice(ci2);}
  var pg=document.getElementById('page');pg.className=ui.intro?'intro':'';ui.intro=false;var sy=window.scrollY;pg.innerHTML=html;if(inPP)window.scrollTo(0,sy);
